@@ -8,6 +8,7 @@ import random
 import queue
 import requests
 import telebot
+import time
 from telebot.types import ReplyKeyboardRemove
 from flask import Flask, request, jsonify, Response
 from threading import Thread, Lock
@@ -77,13 +78,6 @@ ALL_TEAMS = [
     "Digital Media Team",
 ]
 
-# T&T Team info
-TEAMS = [{
-    "id": "team_3",
-    "name": "3. Teaching and Training Team",
-    "desc": TEACHING_TRAINING_OBJECTIVES + "\n\nMeeting day: Every Tuesday 11:00 - 1:30",
-}]
-
 # ══════════════════════════════════════════════════════════════
 # 🏢 T&T Runtime
 # ══════════════════════════════════════════════════════════════
@@ -97,10 +91,8 @@ class TnTBot:
         self.admin_ids = TNT_ADMIN_IDS
         self.user_db = {}
         self.lock = Lock()
-        self.queue = queue.Queue()
         self.devo_cache = {"date": None, "text": None}
         self.devo_lock = Lock()
-        self.team_map = {t["id"]: t for t in TEAMS}
         self.local_backup_file = "/tmp/tnt_users.json"
 
     def is_admin(self, chat_id):
@@ -135,6 +127,7 @@ class TnTBot:
 
     def sheet_post(self, payload, timeout=15):
         if not TNT_SHEET_URL:
+            print("[TNT][Sheet] Error: TNT_SHEET_URL is not set!")
             return None
         try:
             r = requests.post(TNT_SHEET_URL, json=payload, timeout=timeout,
@@ -255,7 +248,6 @@ app = Flask(__name__)
 # 🌐 HTML BUILDER (T&T Only)
 # ══════════════════════════════════════════════════════════════
 def _build_fallback_options():
-    """Builds options for the 10 fallback teams (excluding T&T)."""
     options = []
     for team in ALL_TEAMS:
         if team == "Teaching and Training Team":
@@ -265,6 +257,9 @@ def _build_fallback_options():
 
 
 def build_mini_app_html():
+    fallback_html = _build_fallback_options()
+    objectives_html = html.escape(TEACHING_TRAINING_OBJECTIVES)
+    
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -309,7 +304,8 @@ def build_mini_app_html():
 <button onclick="switchView('register')" class="card-hover bg-slate-800 border border-slate-700 p-4 rounded-2xl text-center shadow-lg"><span class="text-3xl">📝</span><span class="text-xs font-bold text-emerald-300 block mt-2">Registration</span></button>
 <button onclick="switchView('myinfo')" class="card-hover bg-slate-800 border border-slate-700 p-4 rounded-2xl text-center shadow-lg"><span class="text-3xl">👤</span><span class="text-xs font-bold text-emerald-300 block mt-2">My Info</span></button>
 <button onclick="switchView('team')" class="card-hover bg-slate-800 border border-slate-700 p-4 rounded-2xl text-center shadow-lg"><span class="text-3xl">👥</span><span class="text-xs font-bold text-emerald-300 block mt-2">T&T Team</span></button>
-<button onclick="switchView('bible')" class="card-hover bg-slate-800 border border-slate-700 p-4 rounded-2xl text-center shadow-lg"><span class="text-3xl">📖</span><span class="text-xs font-bold text-emerald-300 block mt-2">Daily Devotion</span></button>
+<button onclick="switchView('team-reg')" class="card-hover bg-slate-800 border border-emerald-500 p-4 rounded-2xl text-center shadow-lg"><span class="text-3xl">✍️</span><span class="text-xs font-bold text-emerald-300 block mt-2">Join T&T</span></button>
+<button onclick="switchView('bible')" class="card-hover bg-slate-800 border border-slate-700 p-4 rounded-2xl text-center shadow-lg col-span-2"><span class="text-3xl">📖</span><span class="text-xs font-bold text-emerald-300 block mt-2">Daily Devotion</span></button>
 </div>
 </div>
 
@@ -348,7 +344,8 @@ def build_mini_app_html():
 </div>
 <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl space-y-2">
 <h3 class="text-xs font-bold text-emerald-300">3. Teaching and Training Team</h3>
-<p class="text-[11px] text-slate-400 leading-relaxed whitespace-pre-line">{html.escape(TEACHING_TRAINING_OBJECTIVES)}</p>
+<p class="text-[11px] text-slate-400 leading-relaxed whitespace-pre-line">{objectives_html}</p>
+<p class="text-xs font-bold text-indigo-300 mt-3">Meeting day: Every Tuesday 11:00 - 1:30</p>
 </div>
 </div>
 
@@ -361,7 +358,7 @@ def build_mini_app_html():
 <p id="devotionText" class="italic text-sm text-slate-200 leading-relaxed p-4 bg-slate-900/40 rounded-xl">📖 Loading verse...</p>
 </div>
 
-<!-- T&T TEAM REGISTRATION FORM (Hidden inside register view) -->
+<!-- T&T TEAM REGISTRATION FORM -->
 <div id="view-team-reg" class="hidden bg-slate-800 rounded-2xl shadow-xl p-5 border border-slate-700 space-y-4 animate-slide-up">
 <div class="flex items-center justify-between border-b border-slate-700 pb-3">
 <h2 class="text-sm font-bold text-emerald-400">🎯 Join Teaching & Training Team</h2>
@@ -400,13 +397,13 @@ If you do not pass, you will be assigned to the team you select below.
 </select></div>
 </div>
 
-<!-- ⚠️ FALLBACK DROPDOWN (IF THEY DON'T PASS T&T) -->
+<!-- ⚠️ FALLBACK DROPDOWN -->
 <div class="border-t-2 border-amber-500/30 pt-4 mt-2 space-y-3">
 <p class="text-sm font-bold text-amber-300">🔄 Fallback Team (If you don't pass the interview)</p>
 <div><label class="block text-xs font-medium text-slate-300 mb-1">Choose your alternative team:</label>
 <select id="t_fallback_team" class="w-full bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-sm">
 <option value="">— Select a team —</option>
-{_build_fallback_options()}
+{fallback_html}
 </select>
 </div>
 </div>
@@ -525,7 +522,6 @@ document.addEventListener('DOMContentLoaded', () => {{
 </body>
 </html>
 """
-
 
 MINI_APP_HTML = build_mini_app_html()
 
