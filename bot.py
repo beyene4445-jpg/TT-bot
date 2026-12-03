@@ -705,6 +705,7 @@ def submit():
             f"📋 <b>New T&amp;T Application</b>\n"
             f"━━━━━━━━━━━━━━━━━━━━\n"
             f"👤 <b>Name:</b> {html.escape(d.get('name',''))}\n"
+            f"🆔 <b>ID:</b> <code>{cid}</code>\n"
             f"🎓 <b>Year:</b> {html.escape(d.get('year',''))}\n"
             f"🏢 <b>Dept:</b> {html.escape(d.get('dept',''))}\n"
             f"📱 <b>Phone:</b> <code>{html.escape(d.get('phone',''))}</code>\n"
@@ -743,11 +744,9 @@ def _start(message):
     welcome_text = (
         "🎯 <b>Welcome to Teaching & Training Team Official Bot!</b>\n\n"
         f"📖 <i>{MESSAGES.get('welcome_verse')}</i>\n\n"
-        "👇 Tap the <b>blue button at the bottom-left</b> of the chat to open the Mini App.\n\n"
-        "💡 <b>Bot Tips:</b>\n"
         "• Check 'My Info' to see your application status.\n"
-        "• 🗓 <b>Team Day:</b> Every Tuesday 11:30 - 1:30 PM.\n\n"
-        "God bless you! 🙏"
+        ".🗓 <b>Team Day:</b> Every Tuesday 11:30 - 1:30 .\n\n"
+        "👇 Tap the <b>blue button at the bottom-left</b> of the chat to open the Mini App.\n\n"
     )
     bot.send_message(message.chat.id, welcome_text, parse_mode='HTML', reply_markup=ReplyKeyboardRemove())
 
