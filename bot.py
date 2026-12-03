@@ -386,7 +386,6 @@ Applicants must pass <b>BOTH</b> the Written Exam and the Oral Interview to beco
 <div><label class="block text-xs mb-1">Dad's and Mam's name in fellowship</label><input type="text" id="t_parents_names" class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"></div>
 <div><label class="block text-xs mb-1">Do you have a gift of teaching or preaching?</label><select id="t_gift_of_teaching" class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"><option value="No">No</option><option value="Yes">Yes</option></select></div>
 <div><label class="block text-xs mb-1">Have you previously taught or preached?</label><select id="t_previously_taught" class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"><option value="No">No</option><option value="Yes">Yes</option></select></div>
-<div><label class="block text-xs mb-1">Previous church serving team</label><input type="text" id="t_prev_church_team" placeholder="e.g. Choir, Ushering..." class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"></div>
 </div>
 
 <div class="border-t-2 border-amber-500/30 pt-4 mt-2 space-y-3">
