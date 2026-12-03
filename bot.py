@@ -702,14 +702,18 @@ def submit():
             "status": "Pending",
         })
         tnt_bot.notify_admins(
-            f"📋 <b>New T&amp;T Application</b>\n\n"
-            f"👤 {html.escape(d.get('name',''))}\n"
-            f"🎓 {html.escape(d.get('year',''))}\n"
-            f"🏢 {html.escape(d.get('dept',''))}\n"
-            f"📱 <code>{html.escape(d.get('phone',''))}</code>\n"
-            f"⛪ {html.escape(d.get('church',''))}\n\n"
-            f"🎁 Gift: <b>{html.escape(d.get('gift_of_teaching',''))}</b>\n"
-            f"🔄 Fallback: {html.escape(d.get('fallback_team','—'))}"
+            f"📋 <b>New T&amp;T Application</b>\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"👤 <b>Name:</b> {html.escape(d.get('name',''))}\n"
+            f"🎓 <b>Year:</b> {html.escape(d.get('year',''))}\n"
+            f"🏢 <b>Dept:</b> {html.escape(d.get('dept',''))}\n"
+            f"📱 <b>Phone:</b> <code>{html.escape(d.get('phone',''))}</code>\n"
+            f"⛪ <b>Church:</b> {html.escape(d.get('church',''))}\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"🎁 <b>Gift:</b> {html.escape(d.get('gift_of_teaching',''))}\n"
+            f"📖 <b>Taught:</b> {html.escape(d.get('previously_taught',''))}\n"
+            f"👨‍👩‍👧 <b>Parents:</b> {html.escape(d.get('parents_names','')) or '—'}\n"
+            f"🔄 <b>Fallback:</b> {html.escape(d.get('fallback_team','—'))}"
         )
 
     elif sub_type == 'chat_hub':
