@@ -51,7 +51,10 @@ try:
 except Exception:
     USER_CONFIG = {}
 
-ADMIN_IDS = USER_CONFIG.get("admin_ids", DEFAULT_CONFIG["admin_ids"])
+# 👇 የአድሚን መለያዎች ሁልጊዜ ጽሑፍ (String) መሆናቸውን እና ክፍተት እንደሌላቸው እዚህ ጋር እናረጋግጣለን
+ADMIN_IDS_RAW = USER_CONFIG.get("admin_ids", DEFAULT_CONFIG["admin_ids"])
+ADMIN_IDS = [str(aid).strip() for aid in ADMIN_IDS_RAW] 
+
 INTERVIEW_DATE = USER_CONFIG.get("interview_date", DEFAULT_CONFIG["interview_date"])
 ABOUT_US = USER_CONFIG.get("about_us", DEFAULT_CONFIG["about_us"])
 MESSAGES = USER_CONFIG.get("messages", DEFAULT_CONFIG["messages"])
@@ -79,7 +82,8 @@ class TnTBot:
         self.local_backup_file = "/tmp/tnt_users.json"
 
     def is_admin(self, chat_id):
-        return str(chat_id) in self.admin_ids
+        # ሁለቱም ወገኖች ጽሑፍ መሆናቸውን እና ክፍተት እንደሌላቸው እያረጋገጥን እናወዳድራለን
+        return str(chat_id).strip() in self.admin_ids
 
     def notify_admins(self, text):
         def _send():
@@ -856,6 +860,16 @@ def _myid(message):
     bot.reply_to(message, f"🆔 <code>{message.chat.id}</code>", parse_mode='HTML')
 
 # ─── Updated & Robust Admin Commands ───
+@bot.message_handler(commands=['check_admin'])
+def _check_admin(message):
+    bot.reply_to(
+        message, 
+        f"🆔 <b>የእርስዎ መለያ:</b> <code>{message.chat.id}</code>\n"
+        f"📋 <b>በሲስተሙ ያሉ አድሚኖች:</b> <code>{ADMIN_IDS}</code>\n"
+        f"🔑 <b>አድሚን ነዎት?</b> {'✅ አዎ' if tnt_bot.is_admin(message.chat.id) else '❌ አይደለም'}", 
+        parse_mode='HTML'
+    )
+
 @bot.message_handler(commands=['admin_help'])
 def _admin_help(message):
     if not tnt_bot.is_admin(message.chat.id): 
@@ -865,7 +879,8 @@ def _admin_help(message):
         "🛠 <b>Admin Commands Guide</b>\n"
         "━━━━━━━━━━━━━━━━━━━━\n"
         "📋 <b>View Pending:</b>\n"
-        "<code>/pending</code> - የፈተና ውጤት የሚጠብቁ ሰዎችን ያሳያል።\n\n"
+        "<code>/pending</code> - የፈተና ውጤት የሚጠብቁ ሰዎችን ያሳያል።\n"
+        "<code>/stats</code> - አጠቃላይ ስታቲስቲክስ ያሳያል።\n\n"
         "✅ <b>Update Results:</b>\n"
         "<code>/pass_written &lt;id/all&gt;</code> - የጽሑፍ ፈተና ማለፍ።\n"
         "<code>/pass_oral &lt;id/all&gt;</code> - የቃል ፈተና ማለፍ።\n"
@@ -879,6 +894,34 @@ def _admin_help(message):
         "<code>/sheet_test</code> - ሺት ግንኙነትን ለመፈተሽ።"
     )
     bot.send_message(message.chat.id, help_text, parse_mode='HTML')
+
+@bot.message_handler(commands=['stats', 'count'])
+def _stats(message):
+    if not tnt_bot.is_admin(message.chat.id): 
+        bot.reply_to(message, "⛔ Admin only.")
+        return
+    try:
+        total_users = len(tnt_bot.user_db)
+        pending = sum(1 for u in tnt_bot.user_db.values() if u.get("exam_status") == "Pending")
+        written_passed = sum(1 for u in tnt_bot.user_db.values() if u.get("exam_status") == "Written_Passed")
+        members = sum(1 for u in tnt_bot.user_db.values() if u.get("exam_status") == "Passed")
+        failed = sum(1 for u in tnt_bot.user_db.values() if u.get("exam_status") == "Failed")
+        applicants = sum(1 for u in tnt_bot.user_db.values() if u.get("fallback_team"))
+
+        msg = (
+            "📊 <b>Registration Statistics</b>\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            f"👥 <b>Total Users in Bot:</b> {total_users}\n"
+            f"📝 <b>Applied for T&T:</b> {applicants}\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            f"⏳ <b>Pending (Written Exam):</b> {pending}\n"
+            f"🗣️ <b>Written Passed (Pending Oral):</b> {written_passed}\n"
+            f"✅ <b>Official Members:</b> {members}\n"
+            f"❌ <b>Failed (Fallback):</b> {failed}"
+        )
+        bot.send_message(message.chat.id, msg, parse_mode='HTML')
+    except Exception as e:
+        bot.reply_to(message, f"⚠️ Error: {e}")
 
 @bot.message_handler(commands=['pending', 'peddling'])
 def _pending(message):
@@ -898,7 +941,6 @@ def _pending(message):
             name = html.escape(str(u.get('name') or '?'))
             msg += f"{icon} {name} ({st}) | 🆔 <code>{cid}</code>\n"
             
-            # መልእክቱ ረጅም ከሆነ በክፍል ይላካል
             if len(msg) > 4000:
                 bot.send_message(message.chat.id, msg, parse_mode='HTML')
                 time.sleep(0.1)
