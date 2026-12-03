@@ -103,12 +103,18 @@ class TnTBot:
         except: return {}
 
     def sheet_post(self, payload, timeout=10):
-        if not TNT_SHEET_URL: return None
+        if not TNT_SHEET_URL: 
+            print("[TNT Error] TNT_SHEET_URL is not set.")
+            return None
         try:
             r = requests.post(TNT_SHEET_URL, json=payload, timeout=timeout, headers={"Content-Type": "application/json"})
-            if r.status_code >= 400: return None
+            if r.status_code >= 400:
+                print(f"[TNT Error] Sheet POST HTTP {r.status_code}: {r.text[:200]}")
+                return None
             return r.json()
-        except: return None
+        except Exception as e:
+            print(f"[TNT Error] Sheet POST exception: {e}")
+            return None
 
     def sheet_get(self, params, timeout=10):
         if not TNT_SHEET_URL: return None
@@ -370,6 +376,9 @@ Applicants must pass <b>BOTH</b> the Written Exam and the Oral Interview to beco
 </p>
 </div>
 <form id="teamRegForm" class="space-y-4 mt-4">
+
+<!-- BASIC INFO GROUP -->
+<div class="space-y-3 bg-slate-900/30 p-4 rounded-2xl border border-slate-700/50">
 <div><label class="block text-xs mb-1">Full Name</label><input type="text" id="t_name" required class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"></div>
 <div><label class="block text-xs mb-1">Year of Study</label><select id="t_year" class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm">
 <option>Remedial</option><option>Freshman</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>GC</option>
@@ -380,21 +389,26 @@ Applicants must pass <b>BOTH</b> the Written Exam and the Oral Interview to beco
 <div><label class="block text-xs mb-1">Phone Number</label><input type="tel" id="t_phone" required class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"></div>
 <div><label class="block text-xs mb-1">Church</label><input type="text" id="t_church" required class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"></div>
 <div><label class="block text-xs mb-1">Previous Service</label><input type="text" id="t_previous_service" placeholder="e.g. Worship team, Prayer team..." class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"></div>
+</div>
 
-<div class="border-t-2 border-emerald-500/30 pt-4 mt-2 space-y-3">
-<p class="text-sm font-bold text-emerald-300">T&T Extra Info</p>
+<!-- T&T EXTRA INFO (Modern Box) -->
+<div class="bg-slate-900/60 p-4 rounded-2xl border border-emerald-500/30 space-y-3 shadow-inner">
+<p class="text-sm font-bold text-emerald-300 flex items-center"><span class="mr-2">🌟</span> T&T Extra Info</p>
 <div><label class="block text-xs mb-1">Dad's and Mam's name in fellowship</label><input type="text" id="t_parents_names" class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"></div>
 <div><label class="block text-xs mb-1">Do you have a gift of teaching or preaching?</label><select id="t_gift_of_teaching" class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"><option value="No">No</option><option value="Yes">Yes</option></select></div>
 <div><label class="block text-xs mb-1">Have you previously taught or preached?</label><select id="t_previously_taught" class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+<div><label class="block text-xs mb-1">Previous church serving team</label><input type="text" id="t_prev_church_team" placeholder="e.g. Choir, Ushering..." class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"></div>
 </div>
 
-<div class="border-t-2 border-amber-500/30 pt-4 mt-2 space-y-3">
-<p class="text-sm font-bold text-amber-300">🔄 Fallback Team</p>
-<div><label class="block text-xs mb-1">Choose your alternative team (1st choice):</label>
+<!-- FALLBACK TEAM (Modern Box) -->
+<div class="bg-amber-900/20 p-4 rounded-2xl border border-amber-500/30 space-y-3 shadow-inner">
+<p class="text-sm font-bold text-amber-300 flex items-center"><span class="mr-2">🔄</span> Fallback Team</p>
+<div><label class="block text-xs mb-1 text-amber-100/70">Choose your alternative team (1st choice):</label>
 <select id="t_fallback_team" required class="w-full bg-slate-700 rounded-xl px-3 py-2 text-sm"><option value="">— Select —</option>{fallback_html}</select>
 </div>
 </div>
-<button type="submit" id="teamSubmitBtn" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl text-sm mt-2 flex justify-center items-center">Apply for T&T</button>
+
+<button type="submit" id="teamSubmitBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl text-sm mt-2 flex justify-center items-center transition-colors">🚀 Apply for T&T</button>
 </form>
 </div>
 <div id="team-reg-done" class="hidden bg-slate-900/50 p-5 rounded-xl border border-slate-700 text-center space-y-4">
@@ -478,7 +492,6 @@ function showSuccess(cb) {{
     setTimeout(() => {{ o.classList.add('hidden'); if (cb) cb(); }}, 2000);
 }}
 
-// ስፒነር ማሳያ እና ማጥፊያ ፈንክሽን
 function toggleLoading(btnId, isLoading, originalText) {{
     const btn = document.getElementById(btnId);
     if (!btn) return;
@@ -561,7 +574,6 @@ function openChatForm(kind) {{
     switchView('chat_form');
 }}
 
-// Chat Form Submission
 document.getElementById('chatForm').addEventListener('submit', async (e) => {{
     e.preventDefault();
     if (!userId) userId = getOrCreateLocalId();
@@ -584,7 +596,6 @@ document.getElementById('chatForm').addEventListener('submit', async (e) => {{
     }}
 }});
 
-// Registration Form Submission
 document.getElementById('regForm').addEventListener('submit', async (e) => {{
     e.preventDefault();
     if (!userId) userId = getOrCreateLocalId();
@@ -612,7 +623,6 @@ document.getElementById('regForm').addEventListener('submit', async (e) => {{
     }}
 }});
 
-// Team Registration Form Submission
 document.getElementById('teamRegForm').addEventListener('submit', async (e) => {{
     e.preventDefault();
     if (!userId) userId = getOrCreateLocalId();
@@ -634,7 +644,7 @@ document.getElementById('teamRegForm').addEventListener('submit', async (e) => {
         fallback_team: document.getElementById('t_fallback_team').value
     }};
     
-    toggleLoading('teamSubmitBtn', true, 'Apply for T&T');
+    toggleLoading('teamSubmitBtn', true, '🚀 Apply for T&T');
     
     try {{
         await postData(payload);
@@ -644,7 +654,7 @@ document.getElementById('teamRegForm').addEventListener('submit', async (e) => {
     }} catch (e) {{ 
         alert('Application failed. Please try again.'); 
     }} finally {{
-        toggleLoading('teamSubmitBtn', false, 'Apply for T&T');
+        toggleLoading('teamSubmitBtn', false, '🚀 Apply for T&T');
     }}
 }});
 
@@ -776,14 +786,27 @@ def submit():
 
     elif sub_type == 'chat_hub':
         tnt_bot.sheet_post({
-            "type": "chat_hub", "chat_id": cid, "username": username,
-            "chat_type": d.get('chat_type'), "message": d.get('message'),
+            "action": "chat_hub", 
+            "chat_id": cid, 
+            "username": username or '',
+            "chat_type": d.get('chat_type', 'message'), 
+            "message": d.get('message', ''),
             "contact_phone": d.get('contact_phone', ''),
             "contact_telegram": d.get('contact_telegram', ''),
         })
+        
+        safe_chat_type = html.escape(str(d.get('chat_type', 'Message')).upper())
+        safe_msg = html.escape(str(d.get('message', '')))
+        
         tnt_bot.notify_admins(
-            f"💬 <b>{html.escape(str(d.get('chat_type','')).upper())}</b>\n"
-            f"From <code>{cid}</code>\n\n{html.escape(str(d.get('message','') or ''))}"
+            f"💬 <b>{safe_chat_type}</b>\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"🆔 <b>From:</b> <code>{cid}</code>\n"
+            f"👤 <b>Username:</b> @{username or 'N/A'}\n"
+            f"📱 <b>Phone:</b> {html.escape(str(d.get('contact_phone') or '—'))}\n"
+            f"📧 <b>Telegram:</b> {html.escape(str(d.get('contact_telegram') or '—'))}\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"📝 <b>Message:</b>\n{safe_msg}"
         )
 
     return jsonify({"status": "success"})
@@ -808,29 +831,36 @@ def parse_target_ids(id_string, status_filter=None):
                 else:
                     targets.append(cid)
     else:
-        # Split by comma or space
         raw_ids = id_string.replace(',', ' ').split()
         targets = [str(i).strip() for i in raw_ids if i.strip().isdigit() or i.strip().startswith('local_')]
         
-    return list(set(targets)) # Remove duplicates
+    return list(set(targets))
 
-# ─── Main Commands ───
 @bot.message_handler(commands=['start'])
 def _start(message):
-    tnt_bot.track(message.chat.id, source="bot", username=(message.from_user.username if message.from_user else None))
-    
-    welcome_text = (
-        "🎯 <b>Welcome to Teaching & Training Team Official Bot!</b>\n\n"
-        f"📖 <i>{MESSAGES.get('welcome_verse')}</i>\n\n"
-        "• Check 'My Info' to see your application status.\n"
-        "• 🗓 <b>Team Day:</b> Every Tuesday 11:30 - 1:30 .\n\n"
-        "👇 Tap the <b>blue button at the bottom-left</b> of the chat to open the Mini App.\n\n"
-    )
-    bot.send_message(message.chat.id, welcome_text, parse_mode='HTML', reply_markup=ReplyKeyboardRemove())
+    try:
+        tnt_bot.track(message.chat.id, source="bot", username=(message.from_user.username if message.from_user else None))
+        welcome_text = (
+            "🎯 <b>Welcome to Teaching & Training Team Official Bot!</b>\n\n"
+            f"📖 <i>{MESSAGES.get('welcome_verse')}</i>\n\n"
+            "• Check 'My Info' to see your application status.\n"
+            "• 🗓 <b>Team Day:</b> Every Tuesday 11:30 - 1:30 .\n\n"
+            "👇 Tap the <b>blue button at the bottom-left</b> of the chat to open the Mini App.\n\n"
+        )
+        bot.send_message(message.chat.id, welcome_text, parse_mode='HTML', reply_markup=ReplyKeyboardRemove())
+    except Exception as e:
+        bot.reply_to(message, f"⚠️ Error: {e}")
 
+@bot.message_handler(commands=['myid'])
+def _myid(message):
+    bot.reply_to(message, f"🆔 <code>{message.chat.id}</code>", parse_mode='HTML')
+
+# ─── Updated & Robust Admin Commands ───
 @bot.message_handler(commands=['admin_help'])
 def _admin_help(message):
-    if not tnt_bot.is_admin(message.chat.id): return
+    if not tnt_bot.is_admin(message.chat.id): 
+        bot.reply_to(message, "⛔ Admin only.")
+        return
     help_text = (
         "🛠 <b>Admin Commands Guide</b>\n"
         "━━━━━━━━━━━━━━━━━━━━\n"
@@ -850,263 +880,331 @@ def _admin_help(message):
     )
     bot.send_message(message.chat.id, help_text, parse_mode='HTML')
 
-@bot.message_handler(commands=['myid'])
-def _myid(message):
-    bot.reply_to(message, f"🆔 <code>{message.chat.id}</code>", parse_mode='HTML')
-
-@bot.message_handler(commands=['pending'])
+@bot.message_handler(commands=['pending', 'peddling'])
 def _pending(message):
-    if not tnt_bot.is_admin(message.chat.id): return
-    pend = [(c, u) for c, u in tnt_bot.user_db.items() if u.get("exam_status") in ["Pending", "Written_Passed"]]
-    if not pend:
-        bot.reply_to(message, "✅ No pending candidates."); return
-    msg = f"📋 <b>Pending Candidates ({len(pend)}):</b>\n\n"
-    for cid, u in pend:
-        st = u.get("exam_status", "")
-        icon = "📝" if st == "Pending" else "🗣️"
-        name = html.escape(str(u.get('name') or '?'))
-        msg += f"{icon} {name} ({st}) | 🆔 <code>{cid}</code>\n"
-    bot.send_message(message.chat.id, msg, parse_mode='HTML')
+    if not tnt_bot.is_admin(message.chat.id): 
+        bot.reply_to(message, "⛔ Admin only.")
+        return
+    try:
+        pend = [(c, u) for c, u in tnt_bot.user_db.items() if u.get("exam_status") in ["Pending", "Written_Passed"]]
+        if not pend:
+            bot.reply_to(message, "✅ No pending candidates.")
+            return
+        
+        msg = f"📋 <b>Pending Candidates ({len(pend)}):</b>\n\n"
+        for cid, u in pend:
+            st = u.get("exam_status", "")
+            icon = "📝" if st == "Pending" else "🗣️"
+            name = html.escape(str(u.get('name') or '?'))
+            msg += f"{icon} {name} ({st}) | 🆔 <code>{cid}</code>\n"
+            
+            # መልእክቱ ረጅም ከሆነ በክፍል ይላካል
+            if len(msg) > 4000:
+                bot.send_message(message.chat.id, msg, parse_mode='HTML')
+                time.sleep(0.1)
+                msg = ""
+                
+        if msg:
+            bot.send_message(message.chat.id, msg, parse_mode='HTML')
+            
+    except Exception as e:
+        bot.reply_to(message, f"⚠️ Error: {e}")
 
 @bot.message_handler(commands=['sheet_test'])
 def _sheet_test(message):
     if not tnt_bot.is_admin(message.chat.id):
         bot.reply_to(message, "⛔ Admin only."); return
+    
+    if not TNT_SHEET_URL:
+        bot.reply_to(message, "⚠️ <b>Error:</b> <code>TNT_SHEET_URL</code> በ Environment Variables ውስጥ አልተጻፈም!", parse_mode='HTML')
+        return
+
     try:
-        bot.reply_to(message, "🧪 Testing Google Sheet...")
-        test_resp = tnt_bot.sheet_post({"action": "ping"})
-        get_resp = tnt_bot.sheet_get({"action": "get_all_users"})
-        msg = f"📤 POST: {'✅ OK' if test_resp else '❌ Failed'}\n"
-        msg += f"📥 GET:  {'✅ OK' if get_resp and get_resp.get('ok') else '❌ Failed'}\n"
+        bot.reply_to(message, f"🧪 Testing Google Sheet...\nURL: <code>{TNT_SHEET_URL[:30]}...</code>", parse_mode='HTML')
+        
+        r_post = requests.post(TNT_SHEET_URL, json={"action": "ping"}, timeout=10)
+        r_get = requests.get(TNT_SHEET_URL, params={"action": "get_all_users"}, timeout=10)
+        
+        post_status = "✅ OK" if r_post.status_code == 200 else f"❌ HTTP {r_post.status_code}"
+        get_status = "✅ OK" if r_get.status_code == 200 else f"❌ HTTP {r_get.status_code}"
+        
+        msg = (
+            f"📤 <b>POST (Ping):</b> {post_status}\n"
+            f"📥 <b>GET (Users):</b> {get_status}\n\n"
+            f"<b>Post Response:</b>\n<code>{r_post.text[:150]}</code>\n\n"
+            f"<b>Get Response:</b>\n<code>{r_get.text[:150]}</code>"
+        )
         bot.send_message(message.chat.id, msg, parse_mode='HTML')
+        
     except Exception as e:
-        bot.send_message(message.chat.id, f"⚠️ Error: {e}")
+        bot.send_message(message.chat.id, f"⚠️ <b>Network Error:</b>\n<code>{html.escape(str(e))}</code>", parse_mode='HTML')
 
 # ─── Bulk Update Commands ───
 @bot.message_handler(commands=['pass_written'])
 def _pass_written(message):
-    if not tnt_bot.is_admin(message.chat.id): return
-    parts = message.text.split(maxsplit=1)
-    if len(parts) < 2:
-        bot.reply_to(message, "Usage: /pass_written <id1,id2,... or all>"); return
-    
-    targets = parse_target_ids(parts[1], status_filter=["Pending"])
-    if not targets:
-        bot.reply_to(message, "❌ No valid pending IDs found."); return
+    if not tnt_bot.is_admin(message.chat.id): 
+        bot.reply_to(message, "⛔ Admin only.")
+        return
+    try:
+        parts = message.text.split(maxsplit=1)
+        if len(parts) < 2:
+            bot.reply_to(message, "Usage: /pass_written <id1,id2,... or all>")
+            return
+        
+        targets = parse_target_ids(parts[1], status_filter=["Pending"])
+        if not targets:
+            bot.reply_to(message, "❌ No valid pending IDs found.")
+            return
 
-    bot.reply_to(message, f"⏳ Processing {len(targets)} candidate(s) for Written Pass...")
-    
-    def process():
-        count = 0
-        for cid in targets:
-            with tnt_bot.lock:
-                if cid not in tnt_bot.user_db: continue
-                tnt_bot.user_db[cid]["exam_status"] = "Written_Passed"
-                name = tnt_bot.user_db[cid].get("name", "Candidate")
-            
-            tnt_bot.sheet_post({"action": "update_result", "chat_id": cid, "status": "Written_Passed"})
-            
-            try:
-                bot.send_message(cid,
-                    f"🎉 <b>Congratulations {html.escape(str(name))}!</b>\n\n"
-                    f"You <b>PASSED</b> the written exam!\n"
-                    f"📅 Your Oral Interview Date is: <b>{INTERVIEW_DATE}</b>\n\n"
-                    f"Please prepare for the oral interview. You will become an official member after passing it.\n\n"
-                    f"<i>{MESSAGES.get('pass_written_verse')}</i>",
-                    parse_mode='HTML')
-                count += 1
-                time.sleep(0.05) # Rate limit protection
-            except Exception as e:
-                print(f"Failed to send to {cid}: {e}")
+        bot.reply_to(message, f"⏳ Processing {len(targets)} candidate(s) for Written Pass...")
+        
+        def process():
+            count = 0
+            for cid in targets:
+                with tnt_bot.lock:
+                    if cid not in tnt_bot.user_db: continue
+                    tnt_bot.user_db[cid]["exam_status"] = "Written_Passed"
+                    name = tnt_bot.user_db[cid].get("name", "Candidate")
                 
-        bot.send_message(message.chat.id, f"✅ Completed! Marked {count} candidate(s) as WRITTEN_PASSED and notified.")
+                tnt_bot.sheet_post({"action": "update_result", "chat_id": cid, "status": "Written_Passed"})
+                
+                try:
+                    bot.send_message(cid,
+                        f"🎉 <b>Congratulations {html.escape(str(name))}!</b>\n\n"
+                        f"You <b>PASSED</b> the written exam!\n"
+                        f"📅 Your Oral Interview Date is: <b>{INTERVIEW_DATE}</b>\n\n"
+                        f"Please prepare for the oral interview. You will become an official member after passing it.\n\n"
+                        f"<i>{MESSAGES.get('pass_written_verse')}</i>",
+                        parse_mode='HTML')
+                    count += 1
+                    time.sleep(0.05)
+                except Exception as e:
+                    print(f"Failed to send to {cid}: {e}")
+                    
+            bot.send_message(message.chat.id, f"✅ Completed! Marked {count} candidate(s) as WRITTEN_PASSED and notified.")
 
-    Thread(target=process, daemon=True).start()
+        Thread(target=process, daemon=True).start()
+    except Exception as e:
+        bot.reply_to(message, f"⚠️ Error: {e}")
 
 @bot.message_handler(commands=['pass_oral'])
 def _pass_oral(message):
-    if not tnt_bot.is_admin(message.chat.id): return
-    parts = message.text.split(maxsplit=1)
-    if len(parts) < 2:
-        bot.reply_to(message, "Usage: /pass_oral <id1,id2,... or all>"); return
-    
-    targets = parse_target_ids(parts[1], status_filter=["Written_Passed", "Pending"])
-    if not targets:
-        bot.reply_to(message, "❌ No valid IDs found."); return
+    if not tnt_bot.is_admin(message.chat.id): 
+        bot.reply_to(message, "⛔ Admin only.")
+        return
+    try:
+        parts = message.text.split(maxsplit=1)
+        if len(parts) < 2:
+            bot.reply_to(message, "Usage: /pass_oral <id1,id2,... or all>")
+            return
+        
+        targets = parse_target_ids(parts[1], status_filter=["Written_Passed", "Pending"])
+        if not targets:
+            bot.reply_to(message, "❌ No valid IDs found.")
+            return
 
-    bot.reply_to(message, f"⏳ Processing {len(targets)} candidate(s) for Oral Pass...")
-    
-    def process():
-        count = 0
-        for cid in targets:
-            with tnt_bot.lock:
-                if cid not in tnt_bot.user_db: continue
-                tnt_bot.user_db[cid]["exam_status"] = "Passed"
-                name = tnt_bot.user_db[cid].get("name", "Candidate")
-            
-            tnt_bot.sheet_post({"action": "update_result", "chat_id": cid, "status": "Passed"})
-            
-            try:
-                bot.send_message(cid,
-                    f"🎉 <b>Congratulations {html.escape(str(name))}!</b>\n\n"
-                    f"You <b>PASSED</b> the oral interview!\n"
-                    f"Welcome to the Teaching & Training Team! You are now an official member.\n\n"
-                    f"<i>{MESSAGES.get('pass_oral_verse')}</i>",
-                    parse_mode='HTML')
-                count += 1
-                time.sleep(0.05)
-            except Exception as e:
-                print(f"Failed to send to {cid}: {e}")
+        bot.reply_to(message, f"⏳ Processing {len(targets)} candidate(s) for Oral Pass...")
+        
+        def process():
+            count = 0
+            for cid in targets:
+                with tnt_bot.lock:
+                    if cid not in tnt_bot.user_db: continue
+                    tnt_bot.user_db[cid]["exam_status"] = "Passed"
+                    name = tnt_bot.user_db[cid].get("name", "Candidate")
                 
-        bot.send_message(message.chat.id, f"✅ Completed! Marked {count} candidate(s) as PASSED and notified.")
+                tnt_bot.sheet_post({"action": "update_result", "chat_id": cid, "status": "Passed"})
+                
+                try:
+                    bot.send_message(cid,
+                        f"🎉 <b>Congratulations {html.escape(str(name))}!</b>\n\n"
+                        f"You <b>PASSED</b> the oral interview!\n"
+                        f"Welcome to the Teaching & Training Team! You are now an official member.\n\n"
+                        f"<i>{MESSAGES.get('pass_oral_verse')}</i>",
+                        parse_mode='HTML')
+                    count += 1
+                    time.sleep(0.05)
+                except Exception as e:
+                    print(f"Failed to send to {cid}: {e}")
+                    
+            bot.send_message(message.chat.id, f"✅ Completed! Marked {count} candidate(s) as PASSED and notified.")
 
-    Thread(target=process, daemon=True).start()
+        Thread(target=process, daemon=True).start()
+    except Exception as e:
+        bot.reply_to(message, f"⚠️ Error: {e}")
 
 @bot.message_handler(commands=['fail'])
 def _fail(message):
-    if not tnt_bot.is_admin(message.chat.id): return
-    parts = message.text.split(maxsplit=1)
-    if len(parts) < 2:
-        bot.reply_to(message, "Usage: /fail <id1,id2,... or all>"); return
-    
-    targets = parse_target_ids(parts[1], status_filter=["Pending", "Written_Passed"])
-    if not targets:
-        bot.reply_to(message, "❌ No valid IDs found."); return
+    if not tnt_bot.is_admin(message.chat.id): 
+        bot.reply_to(message, "⛔ Admin only.")
+        return
+    try:
+        parts = message.text.split(maxsplit=1)
+        if len(parts) < 2:
+            bot.reply_to(message, "Usage: /fail <id1,id2,... or all>")
+            return
+        
+        targets = parse_target_ids(parts[1], status_filter=["Pending", "Written_Passed"])
+        if not targets:
+            bot.reply_to(message, "❌ No valid IDs found.")
+            return
 
-    bot.reply_to(message, f"⏳ Processing {len(targets)} candidate(s) for Failure...")
-    
-    def process():
-        count = 0
-        for cid in targets:
-            with tnt_bot.lock:
-                if cid not in tnt_bot.user_db: continue
-                tnt_bot.user_db[cid]["exam_status"] = "Failed"
-                name = tnt_bot.user_db[cid].get("name", "Candidate")
-                fb = tnt_bot.user_db[cid].get("fallback_team", "Assigned Team")
-            
-            tnt_bot.sheet_post({"action": "update_result", "chat_id": cid, "status": "Failed", "fallback_team": fb})
-            
-            try:
-                bot.send_message(cid,
-                    f"❌ <b>Exam Not Passed</b>\n\n"
-                    f"Dear {html.escape(str(name))}, you did not pass.\n"
-                    f"🔄 You have been assigned to your 1st choice fallback team: <b>{html.escape(str(fb))}</b>\n\n"
-                    f"<i>{MESSAGES.get('fail_verse')}</i>\n"
-                    f"Don't be discouraged! God has a place for you.",
-                    parse_mode='HTML')
-                count += 1
-                time.sleep(0.05)
-            except Exception as e:
-                print(f"Failed to send to {cid}: {e}")
+        bot.reply_to(message, f"⏳ Processing {len(targets)} candidate(s) for Failure...")
+        
+        def process():
+            count = 0
+            for cid in targets:
+                with tnt_bot.lock:
+                    if cid not in tnt_bot.user_db: continue
+                    tnt_bot.user_db[cid]["exam_status"] = "Failed"
+                    name = tnt_bot.user_db[cid].get("name", "Candidate")
+                    fb = tnt_bot.user_db[cid].get("fallback_team", "Assigned Team")
                 
-        bot.send_message(message.chat.id, f"✅ Completed! Marked {count} candidate(s) as FAILED and notified.")
+                tnt_bot.sheet_post({"action": "update_result", "chat_id": cid, "status": "Failed", "fallback_team": fb})
+                
+                try:
+                    bot.send_message(cid,
+                        f"❌ <b>Exam Not Passed</b>\n\n"
+                        f"Dear {html.escape(str(name))}, you did not pass.\n"
+                        f"🔄 You have been assigned to your 1st choice fallback team: <b>{html.escape(str(fb))}</b>\n\n"
+                        f"<i>{MESSAGES.get('fail_verse')}</i>\n"
+                        f"Don't be discouraged! God has a place for you.",
+                        parse_mode='HTML')
+                    count += 1
+                    time.sleep(0.05)
+                except Exception as e:
+                    print(f"Failed to send to {cid}: {e}")
+                    
+            bot.send_message(message.chat.id, f"✅ Completed! Marked {count} candidate(s) as FAILED and notified.")
 
-    Thread(target=process, daemon=True).start()
+        Thread(target=process, daemon=True).start()
+    except Exception as e:
+        bot.reply_to(message, f"⚠️ Error: {e}")
 
 # ─── Announcement Commands ───
 @bot.message_handler(commands=['send_interview_info'])
 def _send_interview_info(message):
-    if not tnt_bot.is_admin(message.chat.id): return
-    parts = message.text.split(maxsplit=1)
-    if len(parts) < 2:
-        bot.reply_to(message, "Usage: /send_interview_info <id1,id2,... or all>"); return
-    
-    targets = parse_target_ids(parts[1], status_filter=["Written_Passed"])
-    if not targets:
-        bot.reply_to(message, "❌ No valid IDs found (must be Written_Passed)."); return
+    if not tnt_bot.is_admin(message.chat.id): 
+        bot.reply_to(message, "⛔ Admin only.")
+        return
+    try:
+        parts = message.text.split(maxsplit=1)
+        if len(parts) < 2:
+            bot.reply_to(message, "Usage: /send_interview_info <id1,id2,... or all>")
+            return
+        
+        targets = parse_target_ids(parts[1], status_filter=["Written_Passed"])
+        if not targets:
+            bot.reply_to(message, "❌ No valid IDs found (must be Written_Passed).")
+            return
 
-    bot.reply_to(message, f"⏳ Sending Interview Info to {len(targets)} candidate(s)...")
-    
-    def process():
-        count = 0
-        for cid in targets:
-            try:
-                bot.send_message(cid,
-                    f"📢 <b>Oral Interview Announcement</b>\n"
-                    f"━━━━━━━━━━━━━━━━━━━━\n"
-                    f"Dear Candidate,\n\n"
-                    f"Your Oral Interview is scheduled for:\n"
-                    f"📅 <b>{INTERVIEW_DATE}</b>\n\n"
-                    f"Please be prepared. We look forward to seeing you!\n\n"
-                    f"<i>\"Whatever you do, work at it with all your heart.\" — Colossians 3:23</i>",
-                    parse_mode='HTML')
-                count += 1
-                time.sleep(0.05)
-            except Exception as e:
-                print(f"Failed to send to {cid}: {e}")
-                
-        bot.send_message(message.chat.id, f"✅ Completed! Sent to {count} candidate(s).")
+        bot.reply_to(message, f"⏳ Sending Interview Info to {len(targets)} candidate(s)...")
+        
+        def process():
+            count = 0
+            for cid in targets:
+                try:
+                    bot.send_message(cid,
+                        f"📢 <b>Oral Interview Announcement</b>\n"
+                        f"━━━━━━━━━━━━━━━━━━━━\n"
+                        f"Dear Candidate,\n\n"
+                        f"Your Oral Interview is scheduled for:\n"
+                        f"📅 <b>{INTERVIEW_DATE}</b>\n\n"
+                        f"Please be prepared. We look forward to seeing you!\n\n"
+                        f"<i>\"Whatever you do, work at it with all your heart.\" — Colossians 3:23</i>",
+                        parse_mode='HTML')
+                    count += 1
+                    time.sleep(0.05)
+                except Exception as e:
+                    print(f"Failed to send to {cid}: {e}")
+                    
+            bot.send_message(message.chat.id, f"✅ Completed! Sent to {count} candidate(s).")
 
-    Thread(target=process, daemon=True).start()
+        Thread(target=process, daemon=True).start()
+    except Exception as e:
+        bot.reply_to(message, f"⚠️ Error: {e}")
 
 @bot.message_handler(commands=['we_have_meeting_today'])
 def _we_have_meeting_today(message):
-    if not tnt_bot.is_admin(message.chat.id): return
-    parts = message.text.split(maxsplit=1)
-    if len(parts) < 2:
-        bot.reply_to(message, "Usage: /we_have_meeting_today <id1,id2,... or all>"); return
-    
-    targets = parse_target_ids(parts[1]) # No filter, gets anyone
-    if not targets:
-        bot.reply_to(message, "❌ No valid IDs found."); return
+    if not tnt_bot.is_admin(message.chat.id): 
+        bot.reply_to(message, "⛔ Admin only.")
+        return
+    try:
+        parts = message.text.split(maxsplit=1)
+        if len(parts) < 2:
+            bot.reply_to(message, "Usage: /we_have_meeting_today <id1,id2,... or all>")
+            return
+        
+        targets = parse_target_ids(parts[1]) 
+        if not targets:
+            bot.reply_to(message, "❌ No valid IDs found.")
+            return
 
-    bot.reply_to(message, f"⏳ Sending Meeting Alert to {len(targets)} user(s)...")
-    
-    def process():
-        count = 0
-        for cid in targets:
-            try:
-                bot.send_message(cid,
-                    f"🚨 <b>MEETING TODAY!</b> 🚨\n"
-                    f"━━━━━━━━━━━━━━━━━━━━\n"
-                    f"Hello! We have a team meeting today.\n\n"
-                    f"⏰ <b>Time:</b> 11:30 AM - 1:30 PM\n"
-                    f"📍 <b>Location:</b> Usual spot\n\n"
-                    f"Your presence is highly needed! See you there. 🙏",
-                    parse_mode='HTML')
-                count += 1
-                time.sleep(0.05)
-            except Exception as e:
-                print(f"Failed to send to {cid}: {e}")
-                
-        bot.send_message(message.chat.id, f"✅ Completed! Sent meeting alert to {count} user(s).")
+        bot.reply_to(message, f"⏳ Sending Meeting Alert to {len(targets)} user(s)...")
+        
+        def process():
+            count = 0
+            for cid in targets:
+                try:
+                    bot.send_message(cid,
+                        f"🚨 <b>MEETING TODAY!</b> 🚨\n"
+                        f"━━━━━━━━━━━━━━━━━━━━\n"
+                        f"Hello! We have a team meeting today.\n\n"
+                        f"⏰ <b>Time:</b> 11:30 AM - 1:30 PM\n"
+                        f"📍 <b>Location:</b> Usual spot\n\n"
+                        f"Your presence is highly needed! See you there. 🙏",
+                        parse_mode='HTML')
+                    count += 1
+                    time.sleep(0.05)
+                except Exception as e:
+                    print(f"Failed to send to {cid}: {e}")
+                    
+            bot.send_message(message.chat.id, f"✅ Completed! Sent meeting alert to {count} user(s).")
 
-    Thread(target=process, daemon=True).start()
+        Thread(target=process, daemon=True).start()
+    except Exception as e:
+        bot.reply_to(message, f"⚠️ Error: {e}")
 
 @bot.message_handler(commands=['adar_program_alen'])
 def _adar_program_alen(message):
-    if not tnt_bot.is_admin(message.chat.id): return
-    parts = message.text.split(maxsplit=2)
-    if len(parts) < 3:
-        bot.reply_to(message, "Usage: /adar_program_alen <id1,id2,... or all> <Your Message Here>\nExample: /adar_program_alen all We have a special Bible study this Friday at 5 PM."); 
+    if not tnt_bot.is_admin(message.chat.id): 
+        bot.reply_to(message, "⛔ Admin only.")
         return
-    
-    targets = parse_target_ids(parts[1])
-    custom_msg = parts[2]
-    
-    if not targets:
-        bot.reply_to(message, "❌ No valid IDs found."); return
+    try:
+        parts = message.text.split(maxsplit=2)
+        if len(parts) < 3:
+            bot.reply_to(message, "Usage: /adar_program_alen <id1,id2,... or all> <Your Message Here>"); 
+            return
+        
+        targets = parse_target_ids(parts[1])
+        custom_msg = parts[2]
+        
+        if not targets:
+            bot.reply_to(message, "❌ No valid IDs found.")
+            return
 
-    bot.reply_to(message, f"⏳ Sending Program Announcement to {len(targets)} user(s)...")
-    
-    def process():
-        count = 0
-        for cid in targets:
-            try:
-                bot.send_message(cid,
-                    f"📢 <b>Program Announcement</b>\n"
-                    f"━━━━━━━━━━━━━━━━━━━━\n"
-                    f"{html.escape(custom_msg)}\n\n"
-                    f"<i>\"Let us not give up meeting together...\" — Hebrews 10:25</i>",
-                    parse_mode='HTML')
-                count += 1
-                time.sleep(0.05)
-            except Exception as e:
-                print(f"Failed to send to {cid}: {e}")
-                
-        bot.send_message(message.chat.id, f"✅ Completed! Sent program announcement to {count} user(s).")
+        bot.reply_to(message, f"⏳ Sending Program Announcement to {len(targets)} user(s)...")
+        
+        def process():
+            count = 0
+            for cid in targets:
+                try:
+                    bot.send_message(cid,
+                        f"📢 <b>Program Announcement</b>\n"
+                        f"━━━━━━━━━━━━━━━━━━━━\n"
+                        f"{html.escape(custom_msg)}\n\n"
+                        f"<i>\"Let us not give up meeting together...\" — Hebrews 10:25</i>",
+                        parse_mode='HTML')
+                    count += 1
+                    time.sleep(0.05)
+                except Exception as e:
+                    print(f"Failed to send to {cid}: {e}")
+                    
+            bot.send_message(message.chat.id, f"✅ Completed! Sent program announcement to {count} user(s).")
 
-    Thread(target=process, daemon=True).start()
+        Thread(target=process, daemon=True).start()
+    except Exception as e:
+        bot.reply_to(message, f"⚠️ Error: {e}")
 
 
 # ══════════════════════════════════════════════════════════════
