@@ -738,7 +738,7 @@ def _start(message):
     
     welcome_text = (
         "🎯 <b>Welcome to Teaching & Training Team Official Bot!</b>\n\n"
-        "📖 <i>{MESSAGES.get('welcome_verse')}</i>\n\n"
+        f"📖 <i>{MESSAGES.get('welcome_verse')}</i>\n\n"
         "👇 Tap the <b>blue button at the bottom-left</b> of the chat to open the Mini App.\n\n"
         "💡 <b>Bot Tips:</b>\n"
         "• Check 'My Info' to see your application status.\n"
