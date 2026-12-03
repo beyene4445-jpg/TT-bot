@@ -738,10 +738,9 @@ def _start(message):
     
     welcome_text = (
         "🎯 <b>Welcome to Teaching & Training Team Official Bot!</b>\n\n"
+        "📖 <i>{MESSAGES.get('welcome_verse')}</i>\n\n"
         "👇 Tap the <b>blue button at the bottom-left</b> of the chat to open the Mini App.\n\n"
-        f"📖 <i>{MESSAGES.get('welcome_verse')}</i>\n\n"
         "💡 <b>Bot Tips:</b>\n"
-        "• Use /myid to get your Telegram ID.\n"
         "• Check 'My Info' to see your application status.\n"
         "• 🗓 <b>Team Day:</b> Every Tuesday 11:30 - 1:30 PM.\n\n"
         "God bless you! 🙏"
